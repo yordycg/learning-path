@@ -231,6 +231,7 @@ def validate_curriculum(data: dict) -> list[str]:
         for concept in concepts
         if isinstance(concept, dict) and concept.get("id")
     }
+    seen_ids: set[str] = set()
     for index, concept in enumerate(concepts):
         prefix = f"concepto #{index + 1}"
         if not isinstance(concept, dict):
@@ -240,6 +241,9 @@ def validate_curriculum(data: dict) -> list[str]:
         if not concept_id:
             errors.append(f"{prefix}: falta id")
             continue
+        if concept_id in seen_ids:
+            errors.append(f"{concept_id}: id duplicado")
+        seen_ids.add(concept_id)
         for field in ("title", "tier", "lane", "mastery"):
             if not concept.get(field):
                 errors.append(f"{concept_id}: falta {field}")
