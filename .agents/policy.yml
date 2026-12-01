@@ -7,5 +7,8 @@ integrate: direct
 t1:
   - calendario.md
   - docs/SOURCES.md
+  - evidence/**
+  - sessions/**
+  - context.md
 limits: { lines: 60, files: 3 }
-checks: []
+checks: ["python3 scripts/learning.py check"]

@@ -1,0 +1,48 @@
+version: 1
+goal: "Control de adaptación del core en learning-path"
+lane: drill
+pack: language
+concepts:
+  - id: go.hello-world
+    title: "Hello world con tests"
+    tier: core
+    requires: []
+    sources:
+      - ref: SRC-GO-001
+        loc: "Learn Go with Tests, cap. 1"
+    lane: drill
+    check: "cd learning-go && go test ./01-hello-world"
+    mastery:
+      retrieval: true
+      explain: true
+      transfer: true
+
+  - id: go.integers
+    title: "Integers, documentación y ejemplos"
+    tier: core
+    requires:
+      - go.hello-world
+    sources:
+      - ref: SRC-GO-001
+        loc: "Learn Go with Tests, cap. 2"
+    lane: drill
+    check: "cd learning-go && go test ./02-integers"
+    mastery:
+      retrieval: true
+      explain: true
+      transfer: true
+
+  - id: go.iteration
+    title: "Iteration, benchmarks y refactor"
+    tier: core
+    requires:
+      - go.integers
+    sources:
+      - ref: SRC-GO-001
+        loc: "Learn Go with Tests, cap. 3"
+    lane: drill
+    check: "cd learning-go && go test ./03-iteration"
+    mastery:
+      retrieval: true
+      explain: true
+      transfer: true

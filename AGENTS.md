@@ -25,3 +25,18 @@ Este repositorio es un entorno de **estudio autodidacta** para la transición ha
 - `just check <archivo.c>`: Verificación rápida de sintaxis sin ejecutar.
 - `just mysh`: Compila el proyecto `mysh`.
 - `just clean`: Limpia binarios generados en `build/`.
+
+## Piloto de aprendizaje (template-learn v2)
+
+`learning-path` participa como control `language` del piloto. La evidencia es
+privada y vive fuera del repo público.
+
+- `just due`, `just status`, `just close`, `just ledger-check`, `just context`,
+  `just backup`.
+- `curriculum.yaml` mapea 3 conceptos Go ya estudiados.
+- `evidence/`, `sessions/` y `context.md` están gitignored; `just backup` los
+  sincroniza a `nodo1:~/backups/learning/learning-path/`.
+- Voz: texto primero; se prueba en `arch-dektop` cuando esté online.
+- El agente escribe evidencia; no escribe código ni docs de `projects/` ni de
+  `learning-*`.
+- Detalle: [`docs/learning-pilot.md`](docs/learning-pilot.md).

@@ -1,0 +1,10 @@
+version: 1
+domains:
+  - id: backend
+    repo: learning-path
+    status: control
+    pack: language
+  - id: robotics
+    repo: learning-robotics
+    status: active
+    pack: robotics

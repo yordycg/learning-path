@@ -11,6 +11,7 @@ It contains code snippets, atomic exercises, conceptual proofs of concept (PoCs)
 - **Roadmap:** [`docs/roadmap.md`](./docs/roadmap.md) — Two-Stage strategic plan: Pre-Graduation (Phases 1–5, Go backend focus) and Post-Graduation Specializations (A: Data Engineering, B: Cloud & K8s; C: Mobile KMP is optional/out of scope).
 - **Operational Plan:** [`docs/plan-operativo.md`](./docs/plan-operativo.md) — Daily routine, gates (G1/G2), priorities and survival mode.
 - **Verified Sources:** [`docs/SOURCES.md`](./docs/SOURCES.md) — Exhaustive catalog of verified learning resources, official documentation, courses, and design papers.
+- **Learning pilot:** [`docs/learning-pilot.md`](./docs/learning-pilot.md) — control de 3 conceptos Go, evidencia privada y comandos de ledger para el piloto de `template-learn` v2.
 - **Calendar & Dedication:** [`calendario.md`](./calendario.md) — 2 h/day during class weeks (Sat–Sun–Mon) and 4 h/day during vacations (Mon–Sat). The plan is designed to survive a part-time job.
 
 ---

@@ -166,3 +166,29 @@ clean:
     @rm -rf build/ learning-dsa/c/build/ *.out
     @if [ -d projects/mysh ]; then make -C projects/mysh clean 2>/dev/null || true; fi
     @echo "✓ Artefactos de compilación eliminados."
+
+# --- Piloto de aprendizaje (template-learn v2) ---
+
+# Muestra las revisiones vencidas del ledger
+due:
+    python3 scripts/learning.py due
+
+# Muestra el estado del control
+status:
+    python3 scripts/learning.py status
+
+# Registra una evaluación: just close <concept> <kind> <result> <hints> [note]
+close concept kind result hints *note:
+    python3 scripts/learning.py close --concept "{{concept}}" --kind "{{kind}}" --result "{{result}}" --hints "{{hints}}" --note "{{note}}"
+
+# Valida curriculum, evidencia y contexto
+ledger-check:
+    python3 scripts/learning.py check
+
+# Regenera context.md (≤40 líneas)
+context:
+    python3 scripts/learning.py context
+
+# Sincroniza evidencia y sesiones a nodo1
+backup:
+    SPOKE=learning-path bash scripts/backup.sh

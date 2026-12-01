@@ -8,6 +8,14 @@
 
 ---
 
+## IDs del piloto
+
+| ID | Fuente | Uso |
+| :--- | :--- | :--- |
+| `SRC-GO-001` | [Learn Go with Tests](https://quii.gitbook.io/learn-go-with-tests) | Control Go 01–03 del piloto `template-learn` v2 |
+
+---
+
 ## F1 — Linux Internals, C & DSA Fundamentos
 
 ### C y Linux Internals — **CERRADO** (hasta mysh v2.0)
