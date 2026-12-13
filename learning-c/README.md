@@ -1,6 +1,6 @@
 # Phase 1 — Linux Internals, C & DSA Fundamentals
 
-> Cola de trabajo: [`TASKS.md`](TASKS.md).
+> Cola de trabajo: [`../docs/tasks.md#c`](../docs/tasks.md#c).
 
 This phase covers the absolute foundations of systems programming. By working with C, manual memory management, and Unix system calls, you will demystify how hardware executes code and how the operating system manages resources.
 
