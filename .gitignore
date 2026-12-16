@@ -72,6 +72,12 @@ htmlcov/
 *.db
 *.sqlite
 
+# Capa local de agentes (nunca versionar)
+!*.local.example
+*.local.json
+CLAUDE.local.md
+.claude/settings.local.json
+
 
 #################################################
 # Libros / PDFs (binarios grandes — no commitear)
