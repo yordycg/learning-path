@@ -5,6 +5,8 @@
 > Metodología: para cada tema se investigó con 2 IAs (con búsqueda web), se compararon
 
 > resultados. "Confianza" indica qué tan verificado quedó cada recurso, no su calidad.
+>
+> Flujo de entrada: captura cruda en Karakeep (`youtube-karakeep-sync` en `linux-desktop` para YouTube) → triaje en `agent-workbench/docs/resources/README.md` y `template-learn/docs/research/README.md` → recursos verificados de dominio aquí.
 
 ---
 
