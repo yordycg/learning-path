@@ -33,8 +33,9 @@ privada y vive fuera del repo público.
 
 - Consume `template-learn` como submódulo Git en `vendor/template-learn`,
   fijado a la tag `v0.2.0` (no sigue `main`); no hay copias locales de
-  `scripts/learning.py` ni `scripts/backup.sh`. En un clon/worktree fresco:
-  `git submodule update --init --recursive`.
+  `scripts/learning.py` ni `scripts/backup.sh`. Onboarding en clon o worktree
+  fresco: `git submodule update --init --recursive` (el check de policy lo
+  inicializa si falta).
 - `just due`, `just status`, `just close`, `just context`, `just ledger-check`,
   `just ledger-tests`, `just backup` invocan los scripts del submódulo con
   `LEARNING_ROOT="$PWD"` y `LEARNING_REPO=01-dev/learning-path`.

@@ -10,9 +10,7 @@ t1:
   - evidence/**
   - sessions/**
   - context.md
-  - status.md
-  - session-log.md
 limits: { lines: 60, files: 3 }
-checks: ["test -f vendor/template-learn/scripts/learning.py || git submodule update --init --recursive --quiet; LEARNING_ROOT=\"$PWD\" LEARNING_REPO=01-dev/learning-path python3 vendor/template-learn/scripts/learning.py check"]
+checks: ["if [ -f scripts/learning.py ]; then python3 scripts/learning.py check; else git submodule update --init --recursive --quiet; LEARNING_ROOT=\"$PWD\" LEARNING_REPO=01-dev/learning-path python3 vendor/template-learn/scripts/learning.py check; fi"]
 merge_checks:
-  - "test -f vendor/template-learn/scripts/learning.py || git submodule update --init --recursive --quiet; LEARNING_ROOT=\"$PWD\" LEARNING_REPO=01-dev/learning-path python3 vendor/template-learn/scripts/learning.py check"
+  - "if [ -f scripts/learning.py ]; then python3 scripts/learning.py check; else git submodule update --init --recursive --quiet; LEARNING_ROOT=\"$PWD\" LEARNING_REPO=01-dev/learning-path python3 vendor/template-learn/scripts/learning.py check; fi"

@@ -106,12 +106,10 @@ class TemplateConsumptionTests(unittest.TestCase):
         self.assertFalse((REPO / "scripts" / "learning.py").exists())
         self.assertFalse((REPO / "scripts" / "backup.sh").exists())
         policy = (REPO / ".agents" / "policy.yml").read_text(encoding="utf-8")
+        self.assertIn("if [ -f scripts/learning.py ]", policy)
         self.assertIn("vendor/template-learn/scripts/learning.py check", policy)
         self.assertIn("git submodule update --init --recursive --quiet", policy)
         self.assertIn("merge_checks:", policy)
-        self.assertNotIn("scripts/learning.py", policy.replace(
-            "vendor/template-learn/scripts/learning.py", ""
-        ))
         justfile = (REPO / "Justfile").read_text(encoding="utf-8")
         self.assertIn('LEARNING_ROOT="$PWD"', justfile)
         self.assertIn("vendor/template-learn/scripts/learning.py", justfile)

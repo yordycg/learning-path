@@ -17,19 +17,21 @@ Solo se migran tres conceptos de Go ya estudiados:
 | `go.integers` | Integers, documentación y ejemplos | `cd learning-go && go test ./02-integers` |
 | `go.iteration` | Iteration, benchmarks y refactor | `cd learning-go && go test ./03-iteration` |
 
+## Onboarding
+
+Tras clonar o crear un worktree fresco, inicializa el submódulo del template:
+
+```bash
+git submodule update --init --recursive
+```
+
+El check de policy también lo inicializa automáticamente si falta.
+
 ## Consumo del template
 
 - `vendor/template-learn` es un submódulo Git fijado a la tag `v0.2.0`
   (`c7a3a7a8f6c629242e070f000a018491a1a01f75`). No sigue `main` y no hay
   copias locales de `scripts/learning.py` ni `scripts/backup.sh`.
-- Onboarding tras clonar o crear un worktree fresco:
-
-  ```bash
-  git submodule update --init --recursive
-  ```
-
-  El check de policy es autosuficiente: si falta el submódulo lo inicializa
-  antes de ejecutar `learning.py check`.
 - Las recetas de `just` ejecutan los scripts del submódulo con
   `LEARNING_ROOT="$PWD"` y `LEARNING_REPO=01-dev/learning-path` desde la raíz
   del repo.
