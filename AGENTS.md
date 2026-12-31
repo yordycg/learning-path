@@ -33,6 +33,8 @@ privada y vive fuera del repo público.
 
 - `just due`, `just status`, `just close`, `just ledger-check`, `just
   ledger-tests`, `just context`, `just backup`.
+- Onboarding en clon o worktree fresco: `git submodule update --init --recursive`
+  (el check de policy lo inicializa si falta).
 - `curriculum.yaml` mapea 3 conceptos Go ya estudiados.
 - El ledger es SQLite en modo WAL con IDs UUIDv7 y timestamps UTC completos;
   vive fuera del working tree en

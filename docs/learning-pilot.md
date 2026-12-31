@@ -17,6 +17,16 @@ Solo se migran tres conceptos de Go ya estudiados:
 | `go.integers` | Integers, documentación y ejemplos | `cd learning-go && go test ./02-integers` |
 | `go.iteration` | Iteration, benchmarks y refactor | `cd learning-go && go test ./03-iteration` |
 
+## Onboarding
+
+Tras clonar o crear un worktree fresco, inicializa el submódulo del template:
+
+```bash
+git submodule update --init --recursive
+```
+
+El check de policy también lo inicializa automáticamente si falta.
+
 ## Evidencia
 
 - Ledger SQLite en modo WAL con IDs UUIDv7 y timestamps UTC completos:
