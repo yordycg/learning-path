@@ -185,6 +185,10 @@ close concept kind result hints *note:
 ledger-check:
     python3 scripts/learning.py check
 
+# Ejecuta los tests del ledger SQLite WAL y migración legacy
+ledger-tests:
+    python3 -m unittest discover -s tests -p 'test_*.py'
+
 # Regenera context.md (≤40 líneas)
 context:
     python3 scripts/learning.py context

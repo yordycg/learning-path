@@ -19,12 +19,19 @@ Solo se migran tres conceptos de Go ya estudiados:
 
 ## Evidencia
 
-- `evidence/YYYY-MM.jsonl`: una línea por concepto evaluado.
+- Ledger SQLite en modo WAL con IDs UUIDv7 y timestamps UTC completos:
+  `${LEARNING_STATE_DIR:-${XDG_DATA_HOME:-~/.local/share}/learning-path}/evidence/ledger.db`.
+  Vive fuera del working tree; un `evidence/*.jsonl` legacy se importa de forma
+  idempotente al abrirlo.
 - `sessions/`: transcripts y resúmenes.
 - `context.md`: generado por `just context`.
-- Los tres están gitignored.
-- `just backup` los sincroniza a `nodo1:~/backups/learning/learning-path/`;
-  el restic de nodo1 respalda `$HOME` a B2.
+- `sessions/` y `context.md` están gitignored (`evidence/` también, por restos
+  legacy).
+- `just backup` sincroniza el ledger (snapshot lógico de SQLite) y `sessions/`
+  a `nodo1:~/backups/learning/learning-path/`; el restic de nodo1 respalda
+  `$HOME` a B2.
+- Las salidas de ejercicios C (`data/output.*`, `foo.txt`) están ignoradas y
+  no se versionan.
 
 ## Comandos
 
@@ -33,6 +40,7 @@ just due           # revisiones vencidas
 just status        # estado del control
 just close ...     # registra evidencia
 just ledger-check  # valida curriculum, evidencia y contexto
+just ledger-tests  # tests del ledger SQLite WAL y migración legacy
 just context       # regenera context.md
 just backup        # rsync a nodo1
 ```
@@ -41,7 +49,8 @@ just backup        # rsync a nodo1
 
 - Los conceptos de `curriculum.yaml` son un mapeo de contenido ya estudiado; el
   alumno los revisa.
-- El agente escribe `evidence/`, `sessions/` y `context.md`.
+- El agente escribe el ledger de evidencia (bajo `$XDG_DATA_HOME`), `sessions/`
+  y `context.md`.
 - El agente no escribe código ni docs de `projects/` ni de `learning-*`.
 - Voz: texto primero; se prueba en `arch-dektop` cuando esté online.
 

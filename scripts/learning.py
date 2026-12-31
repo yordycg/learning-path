@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Ledger mínimo del piloto template-learn v2.
 
+El estado vive fuera del working tree, en
+`${LEARNING_STATE_DIR:-${XDG_DATA_HOME:-~/.local/share}/learning-path}`.
+El ledger es SQLite en modo WAL con IDs UUIDv7 y timestamps UTC completos.
+
 Sin dependencias externas obligatorias: usa PyYAML si está, si no `yq`.
 """
 
@@ -8,19 +12,187 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import re
+import secrets
+import sqlite3
 import subprocess
 import sys
-from datetime import date, datetime, timedelta
+import time
+import uuid
+from contextlib import contextmanager
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from typing import Iterator
 
 ROOT = Path(__file__).resolve().parent.parent
 CURRICULUM = ROOT / "curriculum.yaml"
-EVIDENCE_DIR = ROOT / "evidence"
 CONTEXT = ROOT / "context.md"
+APP_NAME = "learning-path"
 VALID_KINDS = {"retrieval", "explain", "transfer", "project"}
 VALID_RESULTS = {"pass", "partial", "fail"}
 VALID_TIERS = {"core", "support", "edge"}
 VALID_LANES = {"drill", "track", "capstone", "exam"}
+FULL_TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$")
+
+LEGACY_NAMESPACE = uuid.UUID("2a9f5a0e-6d1b-4d4b-9f77-6a6a0f0e2b45")
+
+
+class LegacyEvidenceError(ValueError):
+    """Error legible al leer evidencia legacy `evidence/*.jsonl`."""
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS evidence (
+    id TEXT PRIMARY KEY,
+    ts TEXT NOT NULL,
+    concept TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    conf_pre INTEGER,
+    hints INTEGER NOT NULL DEFAULT 0,
+    result TEXT NOT NULL,
+    next_review TEXT,
+    artifact TEXT NOT NULL DEFAULT '',
+    transcript TEXT NOT NULL DEFAULT '',
+    note TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS evidence_concept_kind_ts
+    ON evidence (concept, kind, ts, id);
+"""
+
+
+def state_dir() -> Path:
+    override = os.environ.get("LEARNING_STATE_DIR")
+    if override:
+        return Path(override).expanduser()
+    data_home = os.environ.get("XDG_DATA_HOME")
+    base = Path(data_home).expanduser() if data_home else Path.home() / ".local" / "share"
+    return base / APP_NAME
+
+
+STATE_DIR = state_dir()
+EVIDENCE_DIR = STATE_DIR / "evidence"
+LEDGER = EVIDENCE_DIR / "ledger.db"
+
+
+def utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def format_utc(value: datetime) -> str:
+    return value.astimezone(timezone.utc).isoformat(timespec="microseconds").replace(
+        "+00:00", "Z"
+    )
+
+
+def normalize_utc(value: str) -> str:
+    """Normaliza un timestamp legacy (posiblemente local y sin segundos) a UTC."""
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        parsed = parsed.astimezone()
+    return format_utc(parsed)
+
+
+def uuid7() -> str:
+    """UUIDv7 RFC 9562: 48 bits de milisegundos + 74 bits aleatorios."""
+    millis = time.time_ns() // 1_000_000
+    rand = secrets.randbits(74)
+    value = (millis & ((1 << 48) - 1)) << 80
+    value |= 0x7 << 76
+    value |= ((rand >> 62) & 0xFFF) << 64
+    value |= 0b10 << 62
+    value |= rand & ((1 << 62) - 1)
+    return str(uuid.UUID(int=value))
+
+
+def legacy_evidence_dir() -> Path:
+    override = os.environ.get("LEARNING_LEGACY_EVIDENCE_DIR")
+    if override:
+        return Path(override).expanduser()
+    return ROOT / "evidence"
+
+
+@contextmanager
+def open_ledger() -> Iterator[sqlite3.Connection]:
+    EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(LEDGER, timeout=5.0)
+    conn.row_factory = sqlite3.Row
+    try:
+        conn.execute("PRAGMA busy_timeout = 5000")
+        conn.execute("PRAGMA journal_mode = WAL")
+        conn.execute("PRAGMA synchronous = NORMAL")
+        conn.executescript(SCHEMA)
+        migrate_legacy_evidence(conn)
+        with conn:
+            yield conn
+    finally:
+        conn.close()
+
+
+def read_legacy_evidence(source_dir: Path | None = None) -> list[dict]:
+    """Lee `evidence/*.jsonl` legacy y los normaliza sin escribir estado."""
+    root = source_dir if source_dir is not None else legacy_evidence_dir()
+    rows: list[dict] = []
+    if not root.exists():
+        return rows
+    for path in sorted(root.glob("*.jsonl")):
+        for lineno, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if not raw.strip():
+                continue
+            try:
+                row = json.loads(raw)
+            except json.JSONDecodeError as exc:
+                raise LegacyEvidenceError(f"{path}:{lineno}: JSON inválido: {exc}") from exc
+            if not isinstance(row, dict):
+                raise LegacyEvidenceError(f"{path}:{lineno}: se esperaba un objeto JSON")
+            legacy_id = uuid.uuid5(LEGACY_NAMESPACE, f"{path.name}:{lineno}:{raw}")
+            ts = row.get("ts", "")
+            if ts:
+                try:
+                    ts = normalize_utc(ts)
+                except ValueError as exc:
+                    raise LegacyEvidenceError(
+                        f"{path}:{lineno}: timestamp inválido: {exc}"
+                    ) from exc
+            rows.append(
+                {
+                    "id": str(legacy_id),
+                    "ts": ts,
+                    "concept": row.get("concept", ""),
+                    "kind": row.get("kind", ""),
+                    "conf_pre": row.get("conf_pre"),
+                    "hints": row.get("hints", 0),
+                    "result": row.get("result", ""),
+                    "next_review": row.get("next_review"),
+                    "artifact": row.get("artifact", "") or "",
+                    "transcript": row.get("transcript", "") or "",
+                    "note": row.get("note", "") or "",
+                }
+            )
+    return rows
+
+
+def migrate_legacy_evidence(
+    conn: sqlite3.Connection, source_dir: Path | None = None
+) -> int:
+    """Importa `evidence/*.jsonl` legacy al ledger SQLite.
+
+    Es idempotente: el ID se deriva de forma determinista (UUIDv5) del archivo,
+    línea y contenido, de modo que re-ejecutar no duplica filas.
+    """
+    inserted = 0
+    for row in read_legacy_evidence(source_dir):
+        cursor = conn.execute(
+            """
+            INSERT OR IGNORE INTO evidence
+                (id, ts, concept, kind, conf_pre, hints, result,
+                 next_review, artifact, transcript, note)
+            VALUES
+                (:id, :ts, :concept, :kind, :conf_pre, :hints, :result,
+                 :next_review, :artifact, :transcript, :note)
+            """,
+            row,
+        )
+        inserted += cursor.rowcount
+    return inserted
 
 
 def load_curriculum() -> dict:
@@ -42,25 +214,40 @@ def load_curriculum() -> dict:
     return data
 
 
-def evidence_files() -> list[Path]:
-    if not EVIDENCE_DIR.exists():
-        return []
-    return sorted(EVIDENCE_DIR.glob("*.jsonl"))
-
-
-def load_evidence() -> list[dict]:
-    rows: list[dict] = []
-    for path in evidence_files():
-        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            if not line.strip():
-                continue
-            try:
-                row = json.loads(line)
-            except json.JSONDecodeError as exc:
-                raise SystemExit(f"{path}:{lineno}: JSON inválido: {exc}") from exc
-            row["_file"] = str(path.relative_to(ROOT))
-            rows.append(row)
-    return sorted(rows, key=lambda row: row.get("ts", ""))
+def load_evidence(readonly: bool = False) -> list[dict]:
+    if readonly:
+        if not LEDGER.exists():
+            return sorted(
+                read_legacy_evidence(), key=lambda row: (row.get("ts", ""), row.get("id", ""))
+            )
+        conn = sqlite3.connect(f"{LEDGER.as_uri()}?mode=ro", uri=True, timeout=5.0)
+        conn.row_factory = sqlite3.Row
+        try:
+            table = conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'evidence'"
+            ).fetchone()
+            if not table:
+                return []
+            return [
+                dict(row)
+                for row in conn.execute(
+                    "SELECT id, ts, concept, kind, conf_pre, hints, result, "
+                    "next_review, artifact, transcript, note "
+                    "FROM evidence ORDER BY ts, id"
+                )
+            ]
+        finally:
+            conn.close()
+    with open_ledger() as conn:
+        rows = [
+            dict(row)
+            for row in conn.execute(
+                "SELECT id, ts, concept, kind, conf_pre, hints, result, "
+                "next_review, artifact, transcript, note "
+                "FROM evidence ORDER BY ts, id"
+            )
+        ]
+    return rows
 
 
 def latest(rows: list[dict]) -> dict[tuple[str, str], dict]:
@@ -88,8 +275,7 @@ def is_mastered(rows: dict[tuple[str, str], dict], concept_id: str) -> bool:
 
 
 def cmd_close(args: argparse.Namespace) -> int:
-    EVIDENCE_DIR.mkdir(exist_ok=True)
-    now = datetime.now().astimezone()
+    now = utc_now()
     if args.next_review:
         next_review = args.next_review
     elif args.result == "pass" and args.hints == 0:
@@ -97,7 +283,8 @@ def cmd_close(args: argparse.Namespace) -> int:
     else:
         next_review = (now.date() + timedelta(days=1)).isoformat()
     row = {
-        "ts": now.isoformat(timespec="minutes"),
+        "id": uuid7(),
+        "ts": format_utc(now),
         "concept": args.concept,
         "kind": args.kind,
         "conf_pre": args.conf_pre,
@@ -108,9 +295,18 @@ def cmd_close(args: argparse.Namespace) -> int:
         "transcript": args.transcript,
         "note": args.note,
     }
-    path = EVIDENCE_DIR / f"{now:%Y-%m}.jsonl"
-    with path.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    with open_ledger() as conn:
+        conn.execute(
+            """
+            INSERT INTO evidence
+                (id, ts, concept, kind, conf_pre, hints, result,
+                 next_review, artifact, transcript, note)
+            VALUES
+                (:id, :ts, :concept, :kind, :conf_pre, :hints, :result,
+                 :next_review, :artifact, :transcript, :note)
+            """,
+            row,
+        )
     print(json.dumps(row, ensure_ascii=False))
     return 0
 
@@ -282,25 +478,40 @@ def validate_curriculum(data: dict) -> list[str]:
 
 def validate_evidence() -> list[str]:
     errors: list[str] = []
-    required = {"ts", "concept", "kind", "result", "hints"}
-    for path in evidence_files():
-        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            if not line.strip():
-                continue
+    try:
+        rows = load_evidence(readonly=True)
+    except LegacyEvidenceError as exc:
+        return [str(exc)]
+    for index, row in enumerate(rows, 1):
+        label = f"evidence#{index} ({row.get('id', '?')})"
+        for field in ("id", "ts", "concept", "kind", "result"):
+            if not row.get(field):
+                errors.append(f"{label}: falta {field}")
+        if row.get("hints") is None:
+            errors.append(f"{label}: falta hints")
+        elif not isinstance(row.get("hints"), int):
+            errors.append(f"{label}: hints debe ser entero")
+        raw_id = str(row.get("id", ""))
+        try:
+            parsed_id = uuid.UUID(raw_id)
+        except ValueError:
+            errors.append(f"{label}: id no es UUID")
+        else:
+            # UUIDv5 solo se acepta para evidencia legacy migrada (ID determinista).
+            if parsed_id.version not in (5, 7):
+                errors.append(f"{label}: id debe ser UUIDv7 (o UUIDv5 legacy)")
+        ts = str(row.get("ts", ""))
+        if not FULL_TS_RE.fullmatch(ts):
+            errors.append(f"{label}: ts no es UTC completo")
+        else:
             try:
-                row = json.loads(line)
-            except json.JSONDecodeError as exc:
-                errors.append(f"{path.relative_to(ROOT)}:{lineno}: JSON inválido: {exc}")
-                continue
-            missing = required - set(row)
-            if missing:
-                errors.append(
-                    f"{path.relative_to(ROOT)}:{lineno}: faltan {sorted(missing)}"
-                )
-            if row.get("kind") not in VALID_KINDS:
-                errors.append(f"{path.relative_to(ROOT)}:{lineno}: kind inválido")
-            if row.get("result") not in VALID_RESULTS:
-                errors.append(f"{path.relative_to(ROOT)}:{lineno}: result inválido")
+                datetime.fromisoformat(ts.replace("Z", "+00:00"))
+            except ValueError:
+                errors.append(f"{label}: ts inválido")
+        if row.get("kind") not in VALID_KINDS:
+            errors.append(f"{label}: kind inválido")
+        if row.get("result") not in VALID_RESULTS:
+            errors.append(f"{label}: result inválido")
     return errors
 
 
@@ -315,9 +526,20 @@ def cmd_check(_args: argparse.Namespace) -> int:
         errors.append("falta .gitignore")
     else:
         ignored = gitignore.read_text(encoding="utf-8")
-        for required in ("evidence/", "sessions/"):
+        for required in (
+            "evidence/",
+            "sessions/",
+            "**/data/output.*",
+            "**/foo.txt",
+        ):
             if required not in ignored:
                 errors.append(f".gitignore no ignora {required}")
+    try:
+        STATE_DIR.resolve().relative_to(ROOT.resolve())
+    except ValueError:
+        pass
+    else:
+        errors.append("el estado del ledger no puede vivir dentro del working tree")
     if errors:
         for error in errors:
             print(f"✗ {error}")
@@ -351,7 +573,11 @@ def main() -> int:
     sub.add_parser("check").set_defaults(func=cmd_check)
 
     args = parser.parse_args()
-    return args.func(args)
+    try:
+        return args.func(args)
+    except LegacyEvidenceError as exc:
+        print(f"✗ {exc}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

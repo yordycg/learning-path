@@ -81,9 +81,18 @@ htmlcov/
 #################################################
 # Learning pilot (privado, backup a nodo1)
 #################################################
+# El ledger SQLite vive fuera del working tree (XDG_DATA_HOME);
+# evidence/ y sessions/ se ignoran por restos legacy.
 evidence/
 sessions/
 context.md
+
+#################################################
+# Salidas de ejercicios C (escritas en runtime)
+#################################################
+**/data/output.*
+**/data/redirect-with-dup2.txt
+**/foo.txt
 
 
 
