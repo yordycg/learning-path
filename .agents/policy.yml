@@ -11,4 +11,6 @@ t1:
   - sessions/**
   - context.md
 limits: { lines: 60, files: 3 }
-checks: ["python3 scripts/learning.py check"]
+checks: ["if [ -f scripts/learning.py ]; then python3 scripts/learning.py check; else git submodule update --init --recursive --quiet; LEARNING_ROOT=\"$PWD\" LEARNING_REPO=01-dev/learning-path python3 vendor/template-learn/scripts/learning.py check; fi"]
+merge_checks:
+  - "if [ -f scripts/learning.py ]; then python3 scripts/learning.py check; else git submodule update --init --recursive --quiet; LEARNING_ROOT=\"$PWD\" LEARNING_REPO=01-dev/learning-path python3 vendor/template-learn/scripts/learning.py check; fi"
