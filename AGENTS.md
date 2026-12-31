@@ -31,11 +31,18 @@ Este repositorio es un entorno de **estudio autodidacta** para la transición ha
 `learning-path` participa como control `language` del piloto. La evidencia es
 privada y vive fuera del repo público.
 
-- `just due`, `just status`, `just close`, `just ledger-check`, `just context`,
-  `just backup`.
+- `just due`, `just status`, `just close`, `just ledger-check`, `just
+  ledger-tests`, `just context`, `just backup`.
 - `curriculum.yaml` mapea 3 conceptos Go ya estudiados.
-- `evidence/`, `sessions/` y `context.md` están gitignored; `just backup` los
-  sincroniza a `nodo1:~/backups/learning/learning-path/`.
+- El ledger es SQLite en modo WAL con IDs UUIDv7 y timestamps UTC completos;
+  vive fuera del working tree en
+  `${LEARNING_STATE_DIR:-${XDG_DATA_HOME:-~/.local/share}/learning-path}/evidence/ledger.db`.
+  Un `evidence/*.jsonl` legacy se migra de forma idempotente al abrir el ledger.
+- `sessions/` y `context.md` siguen gitignored (`evidence/` también, por restos
+  legacy); `just backup` sincroniza el ledger y `sessions/` a
+  `nodo1:~/backups/learning/learning-path/`.
+- Las salidas de ejercicios C (`data/output.*`, `foo.txt`) no se versionan;
+  sus patrones están en `.gitignore`.
 - Voz: texto primero; se prueba en `arch-dektop` cuando esté online.
 - El agente escribe evidencia; no escribe código ni docs de `projects/` ni de
   `learning-*`.
