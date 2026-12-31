@@ -167,32 +167,32 @@ clean:
     @if [ -d projects/mysh ]; then make -C projects/mysh clean 2>/dev/null || true; fi
     @echo "✓ Artefactos de compilación eliminados."
 
-# --- Piloto de aprendizaje (template-learn v2) ---
+# --- Piloto de aprendizaje (template-learn v0.2 vía submódulo) ---
 
 # Muestra las revisiones vencidas del ledger
 due:
-    python3 scripts/learning.py due
+    LEARNING_ROOT="$PWD" LEARNING_REPO="01-dev/learning-path" python3 vendor/template-learn/scripts/learning.py due
 
 # Muestra el estado del control
 status:
-    python3 scripts/learning.py status
+    LEARNING_ROOT="$PWD" LEARNING_REPO="01-dev/learning-path" python3 vendor/template-learn/scripts/learning.py status
 
 # Registra una evaluación: just close <concept> <kind> <result> <hints> [note]
 close concept kind result hints *note:
-    python3 scripts/learning.py close --concept "{{concept}}" --kind "{{kind}}" --result "{{result}}" --hints "{{hints}}" --note "{{note}}"
+    LEARNING_ROOT="$PWD" LEARNING_REPO="01-dev/learning-path" python3 vendor/template-learn/scripts/learning.py close --concept "{{concept}}" --kind "{{kind}}" --result "{{result}}" --hints "{{hints}}" --note "{{note}}"
 
-# Valida curriculum, evidencia y contexto
+# Valida curriculum, ledger, proyecciones y estado fuera de Git
 ledger-check:
-    python3 scripts/learning.py check
+    LEARNING_ROOT="$PWD" LEARNING_REPO="01-dev/learning-path" python3 vendor/template-learn/scripts/learning.py check
 
-# Ejecuta los tests del ledger SQLite WAL y migración legacy
+# Ejecuta los tests herméticos de consumo del template
 ledger-tests:
     python3 -m unittest discover -s tests -p 'test_*.py'
 
-# Regenera context.md (≤40 líneas)
+# Regenera context.md, status.md y session-log.md (≤40 líneas)
 context:
-    python3 scripts/learning.py context
+    LEARNING_ROOT="$PWD" LEARNING_REPO="01-dev/learning-path" python3 vendor/template-learn/scripts/learning.py context
 
-# Sincroniza evidencia y sesiones a nodo1
+# Sincroniza el estado local a nodo1
 backup:
-    SPOKE=learning-path bash scripts/backup.sh
+    LEARNING_ROOT="$PWD" LEARNING_REPO="01-dev/learning-path" SPOKE=learning-path bash vendor/template-learn/scripts/backup.sh

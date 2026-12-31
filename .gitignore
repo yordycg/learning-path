@@ -70,7 +70,7 @@ htmlcov/
 !.env.example
 
 *.db
-*.sqlite
+*.sqlite*
 
 
 #################################################
@@ -86,6 +86,8 @@ htmlcov/
 evidence/
 sessions/
 context.md
+status.md
+session-log.md
 
 #################################################
 # Salidas de ejercicios C (escritas en runtime)

@@ -10,5 +10,7 @@ t1:
   - evidence/**
   - sessions/**
   - context.md
+  - status.md
+  - session-log.md
 limits: { lines: 60, files: 3 }
-checks: ["python3 scripts/learning.py check"]
+checks: ["LEARNING_ROOT=\"$PWD\" LEARNING_REPO=01-dev/learning-path python3 vendor/template-learn/scripts/learning.py check"]

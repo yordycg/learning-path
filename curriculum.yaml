@@ -1,48 +1,94 @@
 version: 1
-goal: "Control de adaptación del core en learning-path"
+domain: programming
 lane: drill
-pack: language
+pack: go
+goal: "Control de adaptación del core en learning-path"
 concepts:
   - id: go.hello-world
     title: "Hello world con tests"
-    tier: core
+    definition: "Un programa Go mínimo con un test que fija su salida esperada."
+    why: "Fija el ciclo rojo-verde-refactor y el comando go test antes de avanzar en Go."
+    terms:
+      - "Go"
+      - "test"
+      - "TDD"
+      - "paquete"
+      - "go test"
     requires: []
+    examples:
+      - "Escribir Hello y hello_test.go para 'Hello, world' y dejar go test ./01-hello-world en verde."
+    misconceptions:
+      - "Creer que el test que falla es ruido en vez de la especificación del comportamiento."
+    practice:
+      - "Implementar la función Hello y su test en learning-go/01-hello-world y ejecutar go test."
+    evidence:
+      recall: "Nombrar el ciclo rojo-verde-refactor y el comando de test del paquete."
+      explain: "Explicar por qué el test se escribe antes que la implementación."
+      apply: "Añadir un caso nuevo a hello_test.go y hacerlo pasar sin ayuda."
+      create: "Crear un paquete Go nuevo con su test desde cero."
     sources:
       - ref: SRC-GO-001
         loc: "Learn Go with Tests, cap. 1"
+    tier: core
     lane: drill
     check: "cd learning-go && go test ./01-hello-world"
-    mastery:
-      retrieval: true
-      explain: true
-      transfer: true
 
   - id: go.integers
     title: "Integers, documentación y ejemplos"
-    tier: core
+    definition: "Los enteros en Go se operan con funciones pequeñas, documentación y ejemplos ejecutables."
+    why: "Da criterio sobre tipos numéricos, documentación de API y ejemplos que go test verifica."
+    terms:
+      - "entero"
+      - "int"
+      - "documentación"
+      - "ejemplo ejecutable"
+      - "go doc"
     requires:
       - go.hello-world
+    examples:
+      - "Documentar Add con un comentario y un ExampleAdd que go test ejecuta."
+    misconceptions:
+      - "Confundir int con int64 y asumir el mismo tamaño en todas las plataformas."
+      - "Pensar que los ejemplos en comentarios no se ejecutan con go test."
+    practice:
+      - "Implementar Add en learning-go/02-integers con documentación y un ExampleAdd."
+    evidence:
+      recall: "Nombrar los tipos enteros básicos y cómo se documenta una función exportada."
+      explain: "Explicar la diferencia entre int e int64 y para qué sirve ExampleAdd."
+      apply: "Escribir un ejemplo ejecutable nuevo que valide un caso de Add sin ayuda."
+      create: "Crear una función documentada con ejemplo ejecutable en un paquete nuevo."
     sources:
       - ref: SRC-GO-001
         loc: "Learn Go with Tests, cap. 2"
+    tier: core
     lane: drill
     check: "cd learning-go && go test ./02-integers"
-    mastery:
-      retrieval: true
-      explain: true
-      transfer: true
 
   - id: go.iteration
     title: "Iteration, benchmarks y refactor"
-    tier: core
+    definition: "La iteración en Go usa bucles for; los benchmarks y tests de tabla guían el refactor."
+    why: "Permite repetir comportamiento con bucles, medir rendimiento y refactorizar con red de tests."
+    terms:
+      - "for"
+      - "benchmark"
+      - "refactor"
+      - "tabla de pruebas"
     requires:
       - go.integers
+    examples:
+      - "Implementar Repeat con un bucle for y medir antes y después con go test -bench=."
+    misconceptions:
+      - "Creer que un benchmark mide más que el tiempo de ejecución de la operación."
+    practice:
+      - "Implementar Repeat con for, añadir benchmarks y refactorizar los tests a tabla en learning-go/03-iteration."
+    evidence:
+      recall: "Nombrar la forma del bucle for y el comando para ejecutar benchmarks."
+      explain: "Explicar por qué un test de tabla facilita el refactor de Repeat."
+      apply: "Convertir un test repetido a tabla y hacerlo pasar sin ayuda."
+      create: "Diseñar un benchmark y un refactor seguro para una función nueva."
     sources:
       - ref: SRC-GO-001
         loc: "Learn Go with Tests, cap. 3"
+    tier: core
     lane: drill
     check: "cd learning-go && go test ./03-iteration"
-    mastery:
-      retrieval: true
-      explain: true
-      transfer: true
