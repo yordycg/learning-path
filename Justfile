@@ -166,33 +166,3 @@ clean:
     @rm -rf build/ learning-dsa/c/build/ *.out
     @if [ -d projects/mysh ]; then make -C projects/mysh clean 2>/dev/null || true; fi
     @echo "✓ Artefactos de compilación eliminados."
-
-# --- Piloto de aprendizaje (template-learn v0.2 vía submódulo) ---
-
-# Muestra las revisiones vencidas del ledger
-due:
-    LEARNING_ROOT="$PWD" LEARNING_REPO="01-dev/learning-path" python3 vendor/template-learn/scripts/learning.py due
-
-# Muestra el estado del control
-status:
-    LEARNING_ROOT="$PWD" LEARNING_REPO="01-dev/learning-path" python3 vendor/template-learn/scripts/learning.py status
-
-# Registra una evaluación: just close <concept> <kind> <result> <hints> [note]
-close concept kind result hints *note:
-    LEARNING_ROOT="$PWD" LEARNING_REPO="01-dev/learning-path" python3 vendor/template-learn/scripts/learning.py close --concept "{{concept}}" --kind "{{kind}}" --result "{{result}}" --hints "{{hints}}" --note "{{note}}"
-
-# Valida curriculum, ledger, proyecciones y estado fuera de Git
-ledger-check:
-    LEARNING_ROOT="$PWD" LEARNING_REPO="01-dev/learning-path" python3 vendor/template-learn/scripts/learning.py check
-
-# Ejecuta los tests herméticos de consumo del template
-ledger-tests:
-    python3 -m unittest discover -s tests -p 'test_*.py'
-
-# Regenera context.md, status.md y session-log.md (≤40 líneas)
-context:
-    LEARNING_ROOT="$PWD" LEARNING_REPO="01-dev/learning-path" python3 vendor/template-learn/scripts/learning.py context
-
-# Sincroniza el estado local a nodo1
-backup:
-    LEARNING_ROOT="$PWD" LEARNING_REPO="01-dev/learning-path" SPOKE=learning-path bash vendor/template-learn/scripts/backup.sh

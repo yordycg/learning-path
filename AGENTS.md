@@ -26,32 +26,6 @@ Este repositorio es un entorno de **estudio autodidacta** para la transición ha
 - `just mysh`: Compila el proyecto `mysh`.
 - `just clean`: Limpia binarios generados en `build/`.
 
-## Piloto de aprendizaje (template-learn v0.2)
+## Estado
 
-`learning-path` participa como control `language` del piloto. La evidencia es
-privada y vive fuera del repo público.
-
-- Consume `template-learn` como submódulo Git en `vendor/template-learn`,
-  fijado a la tag `v0.2.0` (no sigue `main`); no hay copias locales de
-  `scripts/learning.py` ni `scripts/backup.sh`. Onboarding en clon o worktree
-  fresco: `git submodule update --init --recursive` (el check de policy lo
-  inicializa si falta).
-- `just due`, `just status`, `just close`, `just context`, `just ledger-check`,
-  `just ledger-tests`, `just backup` invocan los scripts del submódulo con
-  `LEARNING_ROOT="$PWD"` y `LEARNING_REPO=01-dev/learning-path`.
-- `curriculum.yaml` sigue el schema v0.2 (`definition`, `why`, `terms`,
-  `examples`, `practice`, `evidence` con `recall|explain|apply|create`) y
-  mantiene los 3 conceptos Go ya estudiados.
-- El ledger es SQLite en modo WAL con IDs UUIDv7 y timestamps UTC completos;
-  vive fuera del working tree en
-  `${XDG_DATA_HOME:-~/.local/share}/learning/01-dev/learning-path/ledger.db`
-  (override con `LEARNING_STATE_DIR`).
-- `sessions/`, `context.md`, `status.md`, `session-log.md` y `evidence/` están
-  gitignored; `just backup` sincroniza el estado local a
-  `nodo1:~/backups/learning/learning-path/`.
-- Las salidas de ejercicios C (`data/output.*`, `foo.txt`) no se versionan;
-  sus patrones están en `.gitignore`.
-- Voz: texto primero; se prueba en `arch-dektop` cuando esté online.
-- El agente escribe evidencia; no escribe código ni docs de `projects/` ni de
-  `learning-*`.
-- Detalle: [`docs/learning-pilot.md`](docs/learning-pilot.md).
+Repositorio archivado en modo solo lectura (histórico de `learning-c/`, `learning-dsa/` y `learning-go/` 01–04). El estudio activo vive en `01-dev/learning`.

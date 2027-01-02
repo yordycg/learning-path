@@ -6,7 +6,7 @@
 
 > resultados. "Confianza" indica qué tan verificado quedó cada recurso, no su calidad.
 >
-> Flujo de entrada: captura cruda en Karakeep (`youtube-karakeep-sync` en `linux-desktop` para YouTube) → triaje en `agent-workbench/docs/resources/README.md` y `template-learn/docs/research/README.md` → recursos verificados de dominio aquí.
+> Flujo de entrada: captura cruda en Karakeep (`youtube-karakeep-sync` en `linux-desktop` para YouTube) → recursos verificados de dominio aquí.
 
 ---
 
@@ -14,7 +14,7 @@
 
 | ID | Fuente | Uso |
 | :--- | :--- | :--- |
-| `SRC-GO-001` | [Learn Go with Tests](https://quii.gitbook.io/learn-go-with-tests) | Control Go 01–03 del piloto `template-learn` v2 |
+| `SRC-GO-001` | [Learn Go with Tests](https://quii.gitbook.io/learn-go-with-tests) | Control Go 01–03 (histórico) |
 
 ---
 
